@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Time converter | Plain tools</title>
+  <meta name="description" content="Convert 24-hour time to 12-hour time and back.">
+  <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600&family=Red+Hat+Text:wght@400;500&family=Red+Hat+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../css/style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="nav">
+    <div class="container nav__row">
+      <a class="nav__mark" href="../../index.html">Plain tools</a>
+      <a class="nav__back" href="../../index.html">All tools</a>
+    </div>
+  </header>
+
+  <main id="main" class="main main--glow">
+    <div class="container stage">
+      <form class="entry" id="converter" novalidate>
+        <div class="entry__head">
+          <h1 class="entry__kind">Time converter</h1>
+          <div class="result" role="status" aria-live="polite" aria-atomic="true">
+            <p class="result__fig"><span id="out">2:30</span><span class="result__unit" id="unit">PM</span></p>
+            <p class="result__label" id="result-label">12-hour time</p>
+          </div>
+        </div>
+
+        <fieldset class="seg">
+          <legend class="sr-only">Direction</legend>
+          <input type="radio" name="dir" id="dir-24" value="24" checked><label for="dir-24">24-hour to 12-hour</label>
+          <input type="radio" name="dir" id="dir-12" value="12"><label for="dir-12">12-hour to 24-hour</label>
+        </fieldset>
+
+        <div class="field">
+          <label for="time">Type a time</label>
+          <input id="time" name="time" type="text" value="14:30" placeholder="14:30" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="text" aria-describedby="hint">
+          <p class="hint" id="hint">For example 14:30 or 1430.</p>
+        </div>
+
+        <div class="foot-keys">
+          <div class="actions">
+            <button class="btn" type="button" id="now">Current time</button>
+            <button class="btn" type="button" id="swap">Swap</button>
+            <button class="btn" type="button" id="copy">Copy</button>
+          </div>
+          <p class="status" id="status" role="status" aria-live="polite"></p>
+          <noscript><p class="status">Turn on scripting to convert other times.</p></noscript>
+        </div>
+      </form>
+    </div>
+  </main>
+
+  <script src="../../js/time.js" defer></script>
+</body>
+</html>
