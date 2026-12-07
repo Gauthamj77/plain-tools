@@ -2,7 +2,7 @@
 
 Small, quiet web tools. Plain HTML, CSS and JavaScript: no build step.
 
-`index.html` is the landing page that lists every tool. Tools so far: **time converter** (24-hour and 12-hour, either way), at `tools/time-converter/index.html`; and **currency converter** (any pair, USD to INR to start, and a visitor can save their own starting pair on their device), at `tools/currency-converter/index.html` with `js/currency.js`.
+`index.html` is the landing page that lists every tool. Tools so far: **time converter** (24-hour and 12-hour, either way), at `tools/time-converter/index.html` (its gear button hides Current time, Swap, Copy or the 12-hour to 24-hour direction; the choice is saved on the visitor's device, and Swap needs both directions); and **currency converter** (any pair, USD to INR to start, and a visitor can save their own starting pair on their device), at `tools/currency-converter/index.html` with `js/currency.js`.
 
 The currency converter reads rates from [Frankfurter](https://frankfurter.dev/) in the visitor's browser: no key. It fetches one table of rates against USD and works out each pair on the device, so neither the amount nor the chosen currencies are sent. These are reference rates, not live market prices.
 

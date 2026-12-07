@@ -30,13 +30,17 @@
       <form class="entry" id="converter" novalidate>
         <div class="entry__head">
           <h1 class="entry__kind">Time converter</h1>
+          <button class="gear" type="button" id="gear" aria-label="Settings" aria-expanded="false" aria-controls="settings" hidden>
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          </button>
           <div class="result" role="status" aria-live="polite" aria-atomic="true">
             <p class="result__fig"><span id="out">2:30</span><span class="result__unit" id="unit">PM</span></p>
             <p class="result__label" id="result-label">12-hour time</p>
           </div>
         </div>
 
-        <fieldset class="seg">
+        <div id="converter-body">
+        <fieldset class="seg" id="direction">
           <legend class="sr-only">Direction</legend>
           <input type="radio" name="dir" id="dir-24" value="24" checked><label for="dir-24">24-hour to 12-hour</label>
           <input type="radio" name="dir" id="dir-12" value="12"><label for="dir-12">12-hour to 24-hour</label>
@@ -48,7 +52,7 @@
           <p class="hint" id="hint">For example 14:30 or 1430.</p>
         </div>
 
-        <div class="foot-keys">
+        <div class="foot-keys" id="foot">
           <div class="actions">
             <button class="btn" type="button" id="now">Current time</button>
             <button class="btn" type="button" id="swap">Swap</button>
@@ -56,6 +60,19 @@
           </div>
           <p class="status" id="status" role="status" aria-live="polite"></p>
           <noscript><p class="status">Turn on scripting to convert other times.</p></noscript>
+        </div>
+        </div>
+
+        <div class="settings" id="settings" hidden>
+          <fieldset>
+            <legend>Show on this card</legend>
+            <label class="switch"><span>Current time</span><input type="checkbox" role="switch" data-option="now" checked></label>
+            <label class="switch"><span>Swap</span><input type="checkbox" role="switch" data-option="swap" checked></label>
+            <label class="switch"><span>Copy</span><input type="checkbox" role="switch" data-option="copy" checked></label>
+            <label class="switch"><span>12-hour to 24-hour</span><input type="checkbox" role="switch" data-option="reverse" checked></label>
+          </fieldset>
+          <p class="hint" id="settings-note">Saved on this device.</p>
+          <button class="btn" type="button" id="done">Done</button>
         </div>
       </form>
     </div>

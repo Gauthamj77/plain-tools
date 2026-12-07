@@ -11,6 +11,14 @@
   var nowBtn = document.getElementById('now');
   var copyBtn = document.getElementById('copy');
   var swapBtn = document.getElementById('swap');
+  var gear = document.getElementById('gear');
+  var body = document.getElementById('converter-body');
+  var panel = document.getElementById('settings');
+  var note = document.getElementById('settings-note');
+  var doneBtn = document.getElementById('done');
+  var direction = document.getElementById('direction');
+  var foot = document.getElementById('foot');
+  var switches = Array.prototype.slice.call(panel.querySelectorAll('[data-option]'));
   var radios = { '24': document.getElementById('dir-24'), '12': document.getElementById('dir-12') };
 
   var MODES = {
@@ -26,6 +34,16 @@
 
   // "14:" or "14:3" is unfinished, not wrong.
   var UNFINISHED = /^\d{1,2}(?:[:.h ]\d?)?$/i;
+
+  // What the card shows. Everything is on unless the person turned it off here.
+  var KEY = 'plainTools.timeSettings';
+  var options = { now: true, swap: true, copy: true, reverse: true };
+  try {
+    var saved = JSON.parse(localStorage.getItem(KEY));
+    Object.keys(options).forEach(function (k) {
+      if (saved && saved[k] === false) options[k] = false;
+    });
+  } catch (e) { /* storage blocked or unreadable: keep everything on */ }
 
   function pad(n) { return n < 10 ? '0' + n : String(n); }
 
@@ -87,6 +105,8 @@
     }
 
     if (r.from !== mode) {
+      // With 12-hour to 24-hour turned off, the direction never flips.
+      if (!options.reverse) return clear('Use 24-hour time here, for example 14:30.');
       // In 12-hour mode, a bare 1 to 12 is still being typed: wait for am or pm.
       var hour = parseInt(raw, 10);
       if (mode === '12' && hour >= 1 && hour <= 12) return clear();
@@ -112,6 +132,53 @@
     clearTimeout(timer);
     timer = setTimeout(function () { status.textContent = ''; }, 2500);
   }
+
+  function applyOptions() {
+    nowBtn.hidden = !options.now;
+    swapBtn.hidden = !(options.swap && options.reverse); // swapping needs both directions
+    copyBtn.hidden = !options.copy;
+    foot.hidden = nowBtn.hidden && swapBtn.hidden && copyBtn.hidden;
+    direction.hidden = !options.reverse;
+    switches.forEach(function (box) {
+      var key = box.getAttribute('data-option');
+      box.checked = options[key];
+      if (key === 'swap') {
+        box.disabled = !options.reverse;
+        box.checked = options.swap && options.reverse;
+      }
+    });
+    if (!options.reverse && mode === '12') {
+      var carried = current ? current.value : ''; // the same time, now as 24-hour
+      setMode('24');
+      input.value = carried;
+      update();
+    }
+  }
+
+  function openSettings(open) {
+    panel.hidden = !open;
+    body.hidden = open;
+    gear.setAttribute('aria-expanded', String(open));
+    (open ? switches[0] : gear).focus();
+  }
+
+  gear.addEventListener('click', function () { openSettings(panel.hidden); });
+  doneBtn.addEventListener('click', function () { openSettings(false); });
+  panel.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') openSettings(false);
+  });
+  switches.forEach(function (box) {
+    box.addEventListener('change', function () {
+      options[box.getAttribute('data-option')] = box.checked;
+      applyOptions();
+      try {
+        localStorage.setItem(KEY, JSON.stringify(options));
+        note.textContent = 'Saved on this device.';
+      } catch (e) {
+        note.textContent = 'This browser would not save these, so they last until you leave.';
+      }
+    });
+  });
 
   input.addEventListener('input', function () { update(false); });
   input.addEventListener('blur', function () { update(true); });
@@ -160,6 +227,8 @@
   });
 
   // A reload can restore the switch or the field, so start from what is shown.
-  setMode(radios['12'].checked ? '12' : '24');
+  setMode(radios['12'].checked && options.reverse ? '12' : '24');
   update();
+  applyOptions();
+  gear.hidden = false;
 })();
