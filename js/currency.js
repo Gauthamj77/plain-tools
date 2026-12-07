@@ -19,6 +19,14 @@
   var copyBtn = document.getElementById('copy');
   var keepBtn = document.getElementById('keep');
   var retryBtn = document.getElementById('retry');
+  var picker = document.getElementById('picker');
+  var slot = document.getElementById('slot');
+  var pickerTitle = document.getElementById('picker-title');
+  var search = document.getElementById('picker-search');
+  var results = document.getElementById('picker-list');
+  var empty = document.getElementById('picker-empty');
+  var count = document.getElementById('picker-count');
+  var closeBtn = document.getElementById('picker-close');
 
   var HINT = hint.textContent;
   var rate = null;      // { value, date } for the pair on screen
@@ -28,6 +36,9 @@
   var WAIT = 15000;     // give up on the service after this long
   var timer = null;
   var start = savedPair() || DEFAULT;
+  // Until the full list arrives, only the two default currencies are known.
+  var currencies = [{ code: 'USD', name: 'United States Dollar' }, { code: 'INR', name: 'Indian Rupee' }];
+  var picking = null;   // the From or To button the search panel is open for
 
   // The starting pair is kept in this browser only. Storage can be blocked.
   function savedPair() {
@@ -47,19 +58,87 @@
     }).finally(function () { clearTimeout(limit); });
   }
 
-  function ensureOption(select, code) {
-    if (!select.querySelector('option[value="' + code + '"]')) select.add(new Option(code, code));
-    select.value = code;
+  // From and To are buttons; each keeps its currency code as its value.
+  function setCode(button, code) {
+    var known = currencies.filter(function (c) { return c.code === code; })[0];
+    button.value = code;
+    button.textContent = known ? code + ' ' + known.name : code;
   }
 
   function fillList(list) {
-    var chosen = { from: from.value, to: to.value };
-    [from, to].forEach(function (select) {
-      select.textContent = '';
-      list.forEach(function (c) { select.add(new Option(c.iso_code + ' ' + c.name, c.iso_code)); });
+    currencies = list.map(function (c) { return { code: c.iso_code, name: c.name }; });
+    setCode(from, from.value);
+    setCode(to, to.value);
+    if (picker.open) listMatches();
+  }
+
+  // Lower case without accents, so "zloty" finds Złoty and "dong" finds Đồng.
+  function plain(text) {
+    return text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f\u02bb]/g, '').replace(/\u0142/g, 'l').replace(/\u0111/g, 'd');
+  }
+
+  // Codes that start with the search come first, then names with a word that
+  // does, then anything that contains it.
+  function matches(query) {
+    var q = plain(query.trim());
+    if (!q) return currencies;
+    var groups = [[], [], []];
+    currencies.forEach(function (c) {
+      var code = plain(c.code), name = plain(c.name);
+      if (code.indexOf(q) === 0) groups[0].push(c);
+      else if ((' ' + name).indexOf(' ' + q) !== -1) groups[1].push(c);
+      else if ((code + ' ' + name).indexOf(q) !== -1) groups[2].push(c);
     });
-    ensureOption(from, chosen.from);
-    ensureOption(to, chosen.to);
+    return groups[0].concat(groups[1], groups[2]);
+  }
+
+  function listMatches() {
+    var found = matches(search.value);
+    results.textContent = '';
+    found.forEach(function (c, i) {
+      var item = document.createElement('li');
+      var option = document.createElement('button');
+      var code = document.createElement('span');
+      var name = document.createElement('span');
+      option.type = 'button';
+      option.className = 'picker__option';
+      option.value = c.code;
+      if (c.code === picking.value) option.setAttribute('aria-current', 'true');
+      if (i === 0 && search.value.trim()) option.setAttribute('data-top', ''); // what Enter picks
+      code.className = 'picker__code';
+      code.textContent = c.code;
+      name.textContent = c.name;
+      option.append(code, name);
+      item.appendChild(option);
+      results.appendChild(item);
+    });
+    results.scrollTop = 0;
+    empty.hidden = found.length > 0;
+    count.textContent = found.length ? found.length + (found.length === 1 ? ' currency' : ' currencies') : 'No currency matches.';
+  }
+
+  function openPicker(button) {
+    picking = button;
+    pickerTitle.textContent = button === from ? 'From' : 'To';
+    search.value = '';
+    listMatches();
+    picker.show();      // not modal: it sits in the card's own place
+    form.inert = true;  // the card underneath cannot be reached meanwhile
+    search.focus({ preventScroll: true }); // inside the tap, so a phone brings up its keyboard
+    if (window.matchMedia('(max-width: 40rem)').matches) slot.scrollIntoView({ block: 'start' });
+  }
+
+  function closePicker() {
+    if (!picker.open) return;
+    form.inert = false;
+    picker.close();
+    picking.focus({ preventScroll: true });
+  }
+
+  function choose(code) {
+    setCode(picking, code);
+    closePicker();
+    showPair();
   }
 
   // Accepts 1250, 1,250.50 and 1,00,000. Commas must group thousands correctly,
@@ -179,8 +258,35 @@
   }
 
   amount.addEventListener('input', render);
-  from.addEventListener('change', showPair);
-  to.addEventListener('change', showPair);
+  [from, to].forEach(function (button) {
+    button.addEventListener('click', function () { openPicker(button); });
+  });
+  search.addEventListener('input', listMatches);
+  results.addEventListener('click', function (e) {
+    var option = e.target.closest('.picker__option');
+    if (option) choose(option.value);
+  });
+  closeBtn.addEventListener('click', closePicker);
+  document.addEventListener('click', function (e) {
+    if (!slot.contains(e.target)) closePicker(); // a tap outside the card
+  });
+  picker.addEventListener('keydown', function (e) {
+    var options = Array.prototype.slice.call(results.querySelectorAll('.picker__option'));
+    var at = options.indexOf(document.activeElement);
+    if (e.key === 'Escape') {
+      e.preventDefault(); // a search box would otherwise only clear itself
+      closePicker();
+    } else if (e.key === 'Enter' && e.target === search) {
+      e.preventDefault();
+      if (search.value.trim() && options.length) choose(options[0].value);
+    } else if (e.key === 'ArrowDown' && options.length) {
+      e.preventDefault();
+      options[Math.min(at + 1, options.length - 1)].focus();
+    } else if (e.key === 'ArrowUp' && at !== -1) {
+      e.preventDefault();
+      (at === 0 ? search : options[at - 1]).focus();
+    }
+  });
   retryBtn.addEventListener('click', function () {
     if (listFailed) loadList();
     if (!table) loadTable(); else showPair();
@@ -189,8 +295,8 @@
 
   swapBtn.addEventListener('click', function () {
     var a = from.value;
-    from.value = to.value;
-    to.value = a;
+    setCode(from, to.value);
+    setCode(to, a);
     showPair();
   });
 
@@ -219,8 +325,8 @@
     say('Saved. This page will open on ' + pair.from + ' to ' + pair.to + ' on this device.');
   });
 
-  ensureOption(from, start.from);
-  ensureOption(to, start.to);
+  setCode(from, start.from);
+  setCode(to, start.to);
   loadTable();
   loadList();
 })();

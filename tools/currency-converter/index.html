@@ -24,48 +24,57 @@
 
   <main id="main" class="main main--glow">
     <div class="container stage stage--stack">
-      <form class="entry" id="currency" novalidate>
-        <div class="entry__head">
-          <h1 class="entry__kind">Currency converter</h1>
-          <div class="result" role="status" aria-live="polite" aria-atomic="true">
-            <p class="result__fig result__fig--money" id="fig"><span id="out"></span><span class="result__unit" id="unit"></span></p>
-            <p class="result__label" id="rate-label">Turn on scripting to see a rate.</p>
+      <div class="slot" id="slot">
+        <form class="entry" id="currency" novalidate>
+          <div class="entry__head">
+            <h1 class="entry__kind">Currency converter</h1>
+            <div class="result" role="status" aria-live="polite" aria-atomic="true">
+              <p class="result__fig result__fig--money" id="fig"><span id="out"></span><span class="result__unit" id="unit"></span></p>
+              <p class="result__label" id="rate-label">Turn on scripting to see a rate.</p>
+            </div>
           </div>
-        </div>
 
-        <div class="field">
-          <label for="amount">Type an amount</label>
-          <input id="amount" name="amount" type="text" value="1" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="hint">
-          <p class="hint" id="hint">For example 250 or 1,250.50.</p>
-        </div>
+          <div class="field">
+            <label for="amount">Type an amount</label>
+            <input id="amount" name="amount" type="text" value="1" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="hint">
+            <p class="hint" id="hint">For example 250 or 1,250.50.</p>
+          </div>
 
-        <div class="pair">
-          <div class="pick">
-            <label for="from">From</label>
-            <select id="from" name="from">
-              <option value="USD" selected>USD United States Dollar</option>
-              <option value="INR">INR Indian Rupee</option>
-            </select>
+          <div class="pair">
+            <div class="pick">
+              <span class="pick__label" id="from-label">From</span>
+              <button class="pick__field" type="button" id="from" value="USD" aria-haspopup="dialog" aria-labelledby="from-label from">USD United States Dollar</button>
+            </div>
+            <div class="pick">
+              <span class="pick__label" id="to-label">To</span>
+              <button class="pick__field" type="button" id="to" value="INR" aria-haspopup="dialog" aria-labelledby="to-label to">INR Indian Rupee</button>
+            </div>
           </div>
-          <div class="pick">
-            <label for="to">To</label>
-            <select id="to" name="to">
-              <option value="USD">USD United States Dollar</option>
-              <option value="INR" selected>INR Indian Rupee</option>
-            </select>
-          </div>
-        </div>
 
-        <div class="foot-keys">
-          <div class="actions actions--pair">
-            <button class="btn" type="button" id="swap">Swap</button>
-            <button class="btn" type="button" id="copy">Copy</button>
-            <button class="btn btn--wide" type="button" id="keep">Save as starting pair</button>
-            <button class="btn btn--wide" type="button" id="retry" hidden>Try again</button>
+          <div class="foot-keys">
+            <div class="actions actions--pair">
+              <button class="btn" type="button" id="swap">Swap</button>
+              <button class="btn" type="button" id="copy">Copy</button>
+              <button class="btn btn--wide" type="button" id="keep">Save as starting pair</button>
+              <button class="btn btn--wide" type="button" id="retry" hidden>Try again</button>
+            </div>
+            <p class="status" id="status" role="status" aria-live="polite"></p>
           </div>
-          <p class="status" id="status" role="status" aria-live="polite"></p>
-        </div>
-      </form>
+        </form>
+
+        <dialog class="picker" id="picker" aria-labelledby="picker-title">
+          <div class="picker__box">
+            <div class="picker__head">
+              <h2 class="picker__title" id="picker-title">From</h2>
+              <button class="btn" type="button" id="picker-close">Close</button>
+            </div>
+            <input class="picker__search" id="picker-search" type="search" placeholder="Search code or name" aria-label="Search currencies" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done">
+            <p class="sr-only" id="picker-count" role="status" aria-live="polite"></p>
+            <p class="picker__empty" id="picker-empty" hidden>No currency matches.</p>
+            <ul class="picker__list" id="picker-list"></ul>
+          </div>
+        </dialog>
+      </div>
 
       <p class="source">Reference rate; your bank's rate will differ. Exchange rates: <a href="https://frankfurter.dev/">Frankfurter</a>.</p>
     </div>
