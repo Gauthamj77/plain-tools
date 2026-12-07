@@ -106,6 +106,7 @@ a:focus-visible, button:focus-visible {
 /* Nav: the wordmark over an ink rule */
 
 .nav__row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); min-height: 64px; }
+.nav__mark, .nav__back { display: inline-flex; align-items: center; min-height: 44px; }
 .nav__mark { font: var(--display-weight) var(--text-lg)/1.2 var(--font-display); letter-spacing: var(--tracking-display); text-decoration: none; }
 .nav__back { font-size: var(--text-sm); font-weight: 500; }
 
@@ -192,7 +193,7 @@ a:focus-visible, button:focus-visible {
 
 .foot-keys { padding: 0 var(--space-md) var(--space-md); }
 .actions { display: grid; grid-template-columns: minmax(0, 1.4fr) repeat(2, minmax(0, 1fr)); gap: var(--space-xs); }
-.actions .btn { padding-inline: var(--space-2xs); }
+.actions .btn { min-width: 0; padding: var(--space-2xs); line-height: 1.2; text-align: center; white-space: normal; }
 .status { font-size: var(--text-sm); color: var(--color-ink-2); text-align: center; }
 .status:not(:empty) { padding-top: var(--space-xs); }
 
@@ -216,7 +217,7 @@ a:focus-visible, button:focus-visible {
 
 /* Search panel: takes the converter card's own place, at the same size */
 .slot { position: relative; width: 100%; max-width: 22rem; scroll-margin-top: var(--space-xs); }
-.picker { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; border-radius: var(--radius-entry); background: var(--color-paper-2); color: var(--color-ink); box-shadow: 0 0 0 var(--rule-hair) var(--color-ink), var(--shadow-lift); overflow: hidden; }
+.picker { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; max-width: none; max-height: calc(100vh - 2 * var(--space-xs)); margin: 0; padding: 0; border: 0; border-radius: var(--radius-entry); background: var(--color-paper-2); color: var(--color-ink); box-shadow: 0 0 0 var(--rule-hair) var(--color-ink), var(--shadow-lift); overflow: hidden; }
 .picker:not([open]) { display: none; }
 .picker__box { display: flex; flex-direction: column; height: 100%; }
 .picker__head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); padding: var(--space-sm) var(--space-md); background: var(--color-ink); color: var(--color-paper); }
@@ -232,6 +233,20 @@ a:focus-visible, button:focus-visible {
 .picker__option[aria-current] { border-color: var(--color-ink); }
 .picker__option:focus-visible { outline-offset: -2px; }
 .picker__code { flex: none; width: 3.2em; font: 500 var(--text-md) var(--font-outlier); }
+
+/* Short screens, mostly a phone with its keyboard up: a tighter tool card */
+@media (max-height: 34rem) {
+  .main:has(.stage) { align-items: flex-start; padding-block: var(--space-xs); }
+  .stage .entry { --text-result: 2.5rem; scroll-margin-top: var(--space-xs); }
+  .stage .entry__head { padding-block: var(--space-xs); }
+  .stage .result__fig { margin-top: var(--space-2xs); }
+  .stage .seg { padding-top: var(--space-xs); }
+  .stage .field { padding-block: var(--space-xs); }
+  .stage .field input { min-height: 44px; }
+  .stage .pair { padding-bottom: var(--space-xs); }
+  .stage .pick__field, .stage .actions .btn { min-height: 44px; }
+  .stage .foot-keys { padding-bottom: var(--space-sm); }
+}
 
 @media (prefers-reduced-motion: reduce) {
   .btn, .card { transition: none; }

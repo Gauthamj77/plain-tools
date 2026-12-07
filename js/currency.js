@@ -125,7 +125,7 @@
     picker.show();      // not modal: it sits in the card's own place
     form.inert = true;  // the card underneath cannot be reached meanwhile
     search.focus({ preventScroll: true }); // inside the tap, so a phone brings up its keyboard
-    if (window.matchMedia('(max-width: 40rem)').matches) slot.scrollIntoView({ block: 'start' });
+    if (window.matchMedia('(max-width: 40rem), (max-height: 34rem)').matches) slot.scrollIntoView({ block: 'start' });
   }
 
   function closePicker() {

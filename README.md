@@ -22,7 +22,7 @@ All paths are relative, so it works under any repository name.
 
 1. Copy `tools/time-converter/` to a new folder, for example `tools/word-count/`, and change its content.
 2. Keep the shared stylesheet (`../../css/style.css`) and reuse the classes: `.container`, `.entry`, `.entry__head`, `.field`, `.foot-keys`, `.btn`.
-3. Put the tool's own script in `js/` and point the page's `<script>` at it.
+3. Put the tool's own script in `js/` and point the page's `<script>` at it. Keep the `js/keyboard.js` script and the `interactive-widget=resizes-content` viewport setting, so the card stays visible when a phone keyboard opens.
 4. In the root `index.html`, copy the `<li>` inside the `shelf` list and change its link, name and line.
 
 ## Design notes
