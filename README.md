@@ -14,6 +14,10 @@ The currency converter reads rates from [Frankfurter](https://frankfurter.dev/) 
 
 All paths are relative, so it works under any repository name.
 
+## Install as an app
+
+`manifest.webmanifest` and the icons in `assets/` let a phone or computer install the site: in Chrome, open the menu and choose "Add to Home screen", then "Install"; in Safari on iPhone, use Share, then "Add to Home Screen". There is no offline support, so the app needs a connection to load. A new tool needs the same three `<head>` lines as the others, which copying a tool folder keeps.
+
 ## Add another tool later
 
 1. Copy `tools/time-converter/` to a new folder, for example `tools/word-count/`, and change its content.
