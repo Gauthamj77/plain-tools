@@ -28,6 +28,7 @@
   var mode = '24';
   var current = null;
   var timer = null;
+  var sample = true; // the time shown on opening is only an example
 
   // "1430", "14:30", "14.30", "9", "2 pm", "2:30pm", "11:59 p.m."
   var PATTERN = /^(\d{1,2})(?:[:.h ]?(\d{2}))?\s*(?:([ap])\.?m?\.?)?$/i;
@@ -180,11 +181,20 @@
     });
   });
 
+  // The first visit to the box clears the example, ready to type over.
+  input.addEventListener('focus', function () {
+    if (sample && input.value === input.defaultValue) {
+      input.value = '';
+      update();
+    }
+    sample = false;
+  });
   input.addEventListener('input', function () { update(false); });
   input.addEventListener('blur', function () { update(true); });
   form.addEventListener('submit', function (e) { e.preventDefault(); update(true); });
 
   nowBtn.addEventListener('click', function () {
+    sample = false; // what this puts in the box is theirs to keep
     var d = new Date();
     var now24 = pad(d.getHours()) + ':' + pad(d.getMinutes());
     if (mode === '24') {
@@ -207,6 +217,7 @@
 
   swapBtn.addEventListener('click', function () {
     if (!current) return;
+    sample = false;
     var next = resultText().toLowerCase();
     setMode(mode === '24' ? '12' : '24');
     input.value = next;
